@@ -1,0 +1,302 @@
+Based on your answers, I noticed something important: You understand what individual commands do, and you're getting comfortable with pipes. Your main difficulty is remembering the correct order of options and understanding what output gets passed to the next command.
+
+For example:
+
+- You correctly used `grep -i` to find ERROR.
+- You correctly understood `grep -v` to exclude unwanted lines.
+- You correctly used `tail | grep` to search recent logs.
+- You initially mixed up `wc -l | head` because you didn't consider that `wc` converts the output into a number.
+- You mixed up `grep`, `--include` and `-type f` because `-type f` belongs to `find`, not `grep`.
+
+So I've made this cheat sheet around those exact learning gaps.
+
+# Linux interview cheat sheet – 4+ years experience
+
+Revision edition Beginner to intermediate
+
+## 1\. First understand the command structure
+
+Most Linux commands follow this pattern:
+
+bash
+
+```bash
+command [options] [input/location]
+```
+
+Example:
+
+bash
+
+```bash
+grep -in "error" application.log
+```
+
+| Part | Purpose |
+| --- | --- |
+| `grep` | Command |
+| `-i` | Ignore case |
+| `-n` | Show line numbers |
+| `"error"` | Search text |
+| `application.log` | File location |
+
+Remember: What → How → Where
+
+## 2\. The most important commands
+
+### A. Navigation
+
+| Command | Meaning |
+| --- | --- |
+| `pwd` | Current directory |
+| `ls -l` | List files with details |
+| `ls -lh` | Show readable file sizes |
+| `ls -ltr` | Oldest files first |
+| `cd folder` | Enter folder |
+| `cd ..` | Go one level back |
+
+### B. File operations
+
+| Command | Meaning |
+| --- | --- |
+| `mkdir test` | Create folder |
+| `cp a.txt b.txt` | Copy file |
+| `mv a.txt b.txt` | Rename or move |
+| `rm a.txt` | Delete file |
+| `cat file.txt` | Display content |
+| `less file.txt` | Read large file |
+
+### C. Log monitoring
+
+These are especially important in production support.
+
+| Command | Meaning |
+| --- | --- |
+| `head -20 file.log` | First 20 lines |
+| `tail -20 file.log` | Last 20 lines |
+| `tail -f file.log` | Monitor new log entries |
+| `tail -1000 file.log` | Last 1,000 lines |
+
+Remember:
+
+- `head` = beginning.
+- `tail` = ending.
+- `tail -f` = follow live logs.
+
+### D. GREP – Your most important search command
+
+| Command | Meaning |
+| --- | --- |
+| `grep "ERROR" file.log` | Find ERROR |
+| `grep -i "error" file.log` | Ignore case |
+| `grep -n "error" file.log` | Show line numbers |
+| `grep -v "error" file.log` | Exclude matching lines |
+| `grep -c "error" file.log` | Count matching lines |
+| `grep -r "error" folder/` | Search recursively |
+| `grep -l "error" *.log` | Show filenames containing matches |
+
+The four options to remember:
+
+`-i` Ignore case
+
+`-n` Show line number
+
+`-v` Exclude matching lines
+
+`-r` Search recursively
+
+### E. FIND – Search filenames
+
+This was one of the areas you mixed up.
+
+| Command | Meaning |
+| --- | --- |
+| `find . -name "*.log"` | Find log files |
+| `find . -type f` | Find files only |
+| `find . -type d` | Find directories only |
+| `find . -iname "*eot*"` | Find names containing eot, case-insensitive |
+
+Important difference:
+
+bash
+
+```bash
+grep "ERROR" file.log
+```
+
+Searches inside file content.
+
+bash
+
+```bash
+find . -name "*ERROR*"
+```
+
+Searches filenames.
+
+## 3\. Pipes – Understand this properly
+
+The pipe is:
+
+bash
+
+```bash
+|
+```
+
+It passes the output of one command into the next command.
+
+Think of it as a chain
+
+Command 1
+
+Produces output
+
+`|`
+
+Command 2
+
+Processes that output
+
+### Five combinations you must know
+
+1\. Search and count
+
+bash
+
+```bash
+grep -i "ERROR" app.log | wc -l
+```
+
+2\. Search and show last 10 matches
+
+bash
+
+```bash
+grep -i "ERROR" app.log | tail -10
+```
+
+3\. Search only in the last 1,000 lines
+
+bash
+
+```bash
+tail -1000 app.log | grep -i "ERROR"
+```
+
+4\. Find ERROR but exclude connection refused
+
+bash
+
+```bash
+grep -i "ERROR" app.log | grep -iv "connection refused"
+```
+
+5\. Sort and remove duplicates
+
+bash
+
+```bash
+sort names.txt | uniq
+```
+
+### The biggest mistake to avoid
+
+Look at this:
+
+bash
+
+```bash
+grep "ERROR" app.log | wc -l | head -10
+```
+
+Why is this not useful for displaying matching log lines?
+
+Because `wc -l` changes the output into a number.
+
+Always ask yourself:
+
+What is the output of my previous command?
+
+That one question will help you understand pipes.
+
+## 4\. Symbols you must remember
+
+| Symbol | Purpose | Example | |---|---|---| | `|` | Pass output | `ls \| grep log` | | `>` | Overwrite output file | `ls > files.txt` | | `>>` | Append to file | `date >> log.txt` | | `*` | Match any number of characters | `*.log` | | `.` | Current directory | `find .` | | `..` | Parent directory | `cd ..` |
+
+## 5\. Production troubleshooting commands
+
+These are useful for 4+ years of experience.
+
+| Scenario | Command |
+| --- | --- |
+| Check disk space | `df -h` |
+| Check folder size | `du -sh /var/log/` |
+| Check running processes | `ps aux` |
+| Monitor system resources | `top` |
+| Check previous commands | `history` |
+| Check file permissions | `ls -l` |
+| Change file permissions | `chmod 755 script.sh` |
+| Count lines | `wc -l file.log` |
+
+## 6\. AWS S3 commands you have been using
+
+bash
+
+```bash
+# List files
+aws s3 ls s3://bucket/folder/
+
+# List recursively
+aws s3 ls s3://bucket/folder/ --recursive
+
+# Find filenames containing EOT
+aws s3 ls s3://bucket/folder/ --recursive | grep -i "eot"
+
+# Count listed objects
+aws s3 ls s3://bucket/folder/ --recursive | wc -l
+
+# Download file
+aws s3 cp s3://bucket/folder/file.txt .
+
+# Upload file
+aws s3 cp file.txt s3://bucket/folder/
+```
+
+# 7\. Your personal revision priorities
+
+Based on your practice, this is what I'd focus on:
+
+## What to practise first
+
+StrongBasic grep filtering
+
+You understand `grep -i` and `grep -v`.
+
+PractisePipe ordering
+
+Understand whether a command passes text, filenames or a number to the next command.
+
+PractiseCombining options
+
+Remember `grep -ri`, `grep -in`, `grep -iv`.
+
+Practisefind vs grep
+
+Remember `-type f` belongs to find, while `--include` belongs to grep.
+
+Learn nextDisk troubleshooting
+
+Learn `df -h`, `du -sh`, `ps aux` and `top`.
+
+## 8\. Five rules to remember forever
+
+1. `grep` searches inside content.
+2. `find` searches filenames and folders.
+3. `tail` gives the end; `head` gives the beginning.
+4. `|` passes output to another command.
+5. Always understand what output the previous command produces before adding the next command.
+
+My recommendation: Save this cheat sheet and revise it for 10 minutes every day. Don't just read the commands; type them and predict the output before pressing Enter.
+
+You don't need to memorise Linux. You need to understand how to combine commands to solve a problem. That's what interviewers want to see.
