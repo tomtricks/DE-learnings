@@ -11,9 +11,15 @@ print("Target count:", tgt.count())
 
 # 2. Duplicates
 duplicates = tgt.groupBy("id").count().filter("count > 1")
+or
+
+duplicates = (tgt.groupBy("id").agg(F.count("*").alias("dnt")).filter(F.col("cnt") > 1))
 
 # 3. NULL validation
 nulls = tgt.filter("id IS NULL")
+
+nulls = tgt.filter(F.col("id").isNull())
+
 
 # 4. Missing records
 missing = src.join(tgt, "id", "left_anti")
