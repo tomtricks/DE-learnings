@@ -1,0 +1,43 @@
+from pyspark.sql import SparkSession
+
+spark = SparkSession.builder.appName("ETLTesting").getOrCreate()
+
+src = spark.read.csv("source.csv", header=True, inferSchema=True)
+tgt = spark.read.csv("target.csv", header=True, inferSchema=True)
+
+# 1. Record count
+print("Source count:", src.count())
+print("Target count:", tgt.count())
+
+# 2. Duplicates
+duplicates = tgt.groupBy("id").count().filter("count > 1")
+
+# 3. NULL validation
+nulls = tgt.filter("id IS NULL")
+
+# 4. Missing records
+missing = src.join(tgt, "id", "left_anti")
+
+# 5. Extra records
+extra = tgt.join(src, "id", "left_anti")
+
+# 6. Data comparison
+mismatch = src.exceptAll(tgt)
+reverse_mismatch = tgt.exceptAll(src)
+
+# 7. Automated results
+tests = {
+    "Count validation": abs(src.count() - tgt.count()),
+    "Duplicates": duplicates.count(),
+    "NULL validation": nulls.count(),
+    "Missing records": missing.count(),
+    "Extra records": extra.count(),
+    "Data comparison": mismatch.count() + reverse_mismatch.count()
+}
+
+for test, count in tests.items():
+    if count == 0:
+        print(test, "PASS")
+    else:
+        print(test, "FAIL", count)
+
